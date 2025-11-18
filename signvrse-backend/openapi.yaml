@@ -1,0 +1,213 @@
+openapi: 3.0.3
+info:
+  title: Signvrse+ Translation API
+  version: '0.1.0'
+  description: |
+    Real-time sign language translation API for Signvrse+ application.
+    Provides endpoints for sign-to-text translation, avatar generation, and text-to-speech.
+    
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.signvrse.example
+    description: Production server
+
+paths:
+  /:
+    get:
+      summary: Health check
+      description: Check if the API is running
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  service:
+                    type: string
+                  version:
+                    type: string
+
+  /translate/sign:
+    post:
+      summary: Translate sign language landmarks to text
+      description: |
+        Accepts MediaPipe landmark data and returns translated text with confidence scores.
+        Processes hand and face landmarks to recognize sign language gestures.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - seq
+                - ts
+              properties:
+                seq:
+                  type: integer
+                  description: Sequence number for ordering frames
+                  example: 123
+                ts:
+                  type: integer
+                  description: Timestamp in milliseconds
+                  example: 1700000000000
+                left:
+                  type: array
+                  description: Left hand landmarks from MediaPipe
+                  items:
+                    type: object
+                right:
+                  type: array
+                  description: Right hand landmarks from MediaPipe
+                  items:
+                    type: object
+                face:
+                  type: array
+                  description: Face landmarks from MediaPipe
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Translation successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                    description: Translated text
+                    example: "hello"
+                  confidence:
+                    type: number
+                    format: float
+                    description: Confidence score (0-1)
+                    example: 0.92
+                  tokens:
+                    type: array
+                    description: Token-level breakdown
+                    items:
+                      type: object
+                      properties:
+                        token:
+                          type: string
+                        confidence:
+                          type: number
+        '500':
+          description: Translation error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+
+  /avatar/generate:
+    post:
+      summary: Generate avatar animation for text
+      description: |
+        Converts text to sign language avatar animation.
+        Returns a video URL or streaming endpoint for the avatar performing signs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: Text to convert to sign language
+                  example: "How are you?"
+                style:
+                  type: string
+                  description: Avatar style preference
+                  default: neutral
+                  enum: [neutral, expressive, formal]
+      responses:
+        '200':
+          description: Avatar generation successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  videoUrl:
+                    type: string
+                    format: uri
+                    description: URL to avatar video
+                  durationMs:
+                    type: integer
+                    description: Duration in milliseconds
+                  style:
+                    type: string
+                  status:
+                    type: string
+                    enum: [ready, processing, error]
+
+  /tts:
+    post:
+      summary: Generate text-to-speech audio
+      description: |
+        Converts text to synthesized speech audio.
+        Used for hearing users to hear the translated sign language.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  description: Text to convert to speech
+                  example: "I need help"
+                voice:
+                  type: string
+                  description: Voice preference
+                  default: neutral
+      responses:
+        '200':
+          description: TTS generation successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audioUrl:
+                    type: string
+                    format: uri
+                    description: URL to audio file
+                  durationMs:
+                    type: integer
+                    description: Duration in milliseconds
+                  voice:
+                    type: string
+                  status:
+                    type: string
+
+components:
+  schemas:
+    Landmark:
+      type: object
+      properties:
+        x:
+          type: number
+          format: float
+        y:
+          type: number
+          format: float
+        z:
+          type: number
+          format: float
