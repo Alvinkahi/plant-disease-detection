@@ -9,7 +9,7 @@ import torch.nn as nn
 import numpy as np
 import uuid
 import json
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Any
 
 app = FastAPI(title="Signvrse+ Translation API", version="0.1.0")
 
